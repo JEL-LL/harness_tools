@@ -136,7 +136,9 @@ def cmd_for(a):
     where = {"open": os.path.basename(config.TODO or "todo"),
              "inline": os.path.basename(config.THOUGHT_LOG or "thought log") + " inline todo"}
     xs = open_by_note().get(a.slug.strip("[] "), [])
-    print(f"{len(xs)} open todo item(s) pinned to [[{a.slug.strip('[] ')}]]")
+    tick = sum(1 for _, st in xs if st != "pinned")
+    extra = f" ({len(xs) - tick} to do, {tick} finished: tick in your list)" if tick else ""
+    print(f"{len(xs)} open todo item(s) pinned to [[{a.slug.strip('[] ')}]]{extra}")
     for it, st in xs:
         mark = "" if st == "pinned" else f"  [pin says {st}: tick it]"
         print(f"\n{it['id']}  {where[it['source']]} #{it['pos']}{mark}\n{it['text']}")
