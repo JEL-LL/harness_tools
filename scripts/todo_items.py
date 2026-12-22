@@ -22,6 +22,7 @@ Usage:
   python todo_items.py unpin  ID            (appends a status=unknown record; history stays in the file)
   python todo_items.py orphans              pins still marked pinned whose item is gone (first line edited,
                                             e.g. ticked [x], or the item was removed)
+  python todo_items.py for    SLUG          open/inline items pinned to that note (closed pins marked)
   python todo_items.py stale  [-n 3]        open/inline items the harness thinks are finished (pin says
                                             done-elsewhere/dead first, then items whose notes are all done);
                                             Ticking an item in the list drops it off.
@@ -111,6 +112,34 @@ def pins():
                     r = json.loads(line)
                     out[r["id"]] = r
     return out
+
+
+def open_by_note():
+    """slug -> open/inline items pinned to it, each as (item, pin status). Only items still in the
+    owner's lists count; a pin whose status is done-elsewhere/dead is included (it is still unticked)."""
+    p, out = pins(), {}
+    for it in items():
+        r = p.get(it["id"])
+        if it["source"] not in ("open", "inline") or not r or r.get("status") == "unknown":
+            continue
+        for slug in {s.strip("[] ") for s in r.get("notes") or []}:
+            out.setdefault(slug, []).append((it, r.get("status")))
+    return out
+
+
+def open_counts():
+    """slug -> number of open/inline items pinned to it with status pinned (still to do)."""
+    return {s: sum(1 for _, st in xs if st == "pinned") for s, xs in open_by_note().items()}
+
+
+def cmd_for(a):
+    where = {"open": os.path.basename(config.TODO or "todo"),
+             "inline": os.path.basename(config.THOUGHT_LOG or "thought log") + " inline todo"}
+    xs = open_by_note().get(a.slug.strip("[] "), [])
+    print(f"{len(xs)} open todo item(s) pinned to [[{a.slug.strip('[] ')}]]")
+    for it, st in xs:
+        mark = "" if st == "pinned" else f"  [pin says {st}: tick it]"
+        print(f"\n{it['id']}  {where[it['source']]} #{it['pos']}{mark}\n{it['text']}")
 
 
 def cmd_list(a):
@@ -226,6 +255,7 @@ def main():
     p.add_argument("--why"); p.set_defaults(f=cmd_pin)
     p = sub.add_parser("unpin"); p.add_argument("id"); p.set_defaults(f=cmd_unpin)
     p = sub.add_parser("orphans"); p.set_defaults(f=cmd_orphans)
+    p = sub.add_parser("for"); p.add_argument("slug"); p.set_defaults(f=cmd_for)
     p = sub.add_parser("stale"); p.add_argument("-n", type=int, default=3, help="how many to show (0 = all)")
     p.set_defaults(f=cmd_stale)
     a = ap.parse_args()

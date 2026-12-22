@@ -443,7 +443,7 @@ mistake. Never copy credentials or other secrets into notes.
 - `scripts/doc_text.py`: reads the thought log and todo file as lines, from `.txt`, `.docx` or `.odt`
   (documents cached in `.cache/`).
 - `scripts/thought_log.py`: thought log add-on: `stats`, `show`, `grep`, `next`, `mark`, `dates`.
-- `scripts/todo_items.py`: todo add-on: `list`, `show`, `pin`, `unpin`, `orphans`, `stale`.
+- `scripts/todo_items.py`: todo add-on: `list`, `show`, `pin`, `unpin`, `orphans`, `for` (open items pinned to one note), `stale`. With it configured, `priority.py` adds each note's count of open pinned items to its line.
 - `harness.example.yaml`: every setting, commented.
 - `example/`: an invented community-garden harness that uses every feature.
 - `templates/`: `CLAUDE.md` and the `harness-scan` skill for an agent working in a harness.

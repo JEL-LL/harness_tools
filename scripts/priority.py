@@ -355,8 +355,12 @@ def main():
             print("   waiting on:", ", ".join(r["blocked_by"]))
         return
     shown = [r for r in rows if a.all or not r["unranked"]][: a.n]
+    import todo_items  # todo add-on: count open items pinned to each note; {} when not configured
+    todos = todo_items.open_counts()
     for r in shown:
         tag = f"waits on {', '.join(r['blocked_by'])}" if r["blocked_by"] else r["state"]
+        if todos.get(r["slug"]):
+            tag += f"  ({todos[r['slug']]} todo{'s' if todos[r['slug']] > 1 else ''})"
         print(f"{r['score']:6.1f}  {r['slug']:34} {tag}")
         print(f"        {'; '.join(r['why'])}")
     if missing:
