@@ -355,8 +355,12 @@ def main():
             print("   waiting on:", ", ".join(r["blocked_by"]))
         return
     shown = [r for r in rows if a.all or not r["unranked"]][: a.n]
-    import todo_items  # todo add-on: count open items pinned to each note; {} when not configured
-    todos = todo_items.open_counts()
+    try:  # todo add-on: count open items pinned to each note; {} when not configured
+        import todo_items
+        todos = todo_items.open_counts()
+    except (Exception, SystemExit) as e:  # a damaged todo file or pins line must not stop the ranking
+        print(f"(todo counts skipped: {e})", file=sys.stderr)
+        todos = {}
     for r in shown:
         tag = f"waits on {', '.join(r['blocked_by'])}" if r["blocked_by"] else r["state"]
         if todos.get(r["slug"]):
