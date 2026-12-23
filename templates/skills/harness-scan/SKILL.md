@@ -47,6 +47,18 @@ a `pass.md` that says what the pass is looking for.
    first line (it was ticked, reworded or deleted). Pin the item again under its new id when you
    can find it; otherwise close the old pin with
    `python scripts/todo_items.py pin <old id> --status done-elsewhere`.
+   Then file every item still unpinned, not only those a scanned day explains: items <owner>
+   adds straight to a list never get a day, and an unpinned item counts toward nothing.
+   - An existing note clearly covers it: pin it, with `--why` naming the match (the note's Log
+     line, a `subject:` prefix on the item, or its neighbours in the list); add "(guess)" when
+     it rests on position alone. Give `--context` only when a day really explains it.
+   - No note fits but it is a real thing to follow: `note.py new ... --state proposed`, a Log
+     line saying it came from a todo item (not a log day), a `note.py question` if who or when
+     is unknown, then pin the item to it. <owner> approves or drops it like any proposed note.
+   - Not a todo at all (a separator, a pointer line): pin it with no `--notes` and a `--why`
+     saying so; it then counts nowhere and stops coming back.
+   - Too vague to place: leave it unpinned. The report lists up to three "unfiled todos",
+     oldest first, quoted, each with your best guess, for <owner> to place or tick.
 6. Record days as read only once the notes for them are saved:
    `python scripts/thought_log.py mark --pass <pass> <id> [<id> ...]`
 7. Check links: `python scripts/links.py`, and fix any broken `[[link]]` you added.
@@ -60,7 +72,7 @@ a `pass.md` that says what the pass is looking for.
    If the harness has a private remote, push. If pushing fails, write that in the scan log and
    carry on.
 9. Add a few lines to `$HARNESS_ROOT/scans/<pass>/log.md`: which days, which notes were created
-   or changed, which todos were pinned, and the questions for <owner>.
+   or changed, which todos were pinned, any "unfiled todos", and the questions for <owner>.
 10. Finish the report to <owner> with `python scripts/todo_items.py stale` (three items unless
     you pass `-n`): items still open in <owner>'s lists that the harness believes are finished.
     <owner> ticks them; you never change the list. For each one:
